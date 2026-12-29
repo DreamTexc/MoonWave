@@ -140,7 +140,6 @@
   </header>
 
   <div class="mirror">
-    <!-- LEFT -->
     <div class="panel left">
       <h2>Left · Stage 1</h2>
       <label>N₁ (start index)</label>
@@ -151,7 +150,6 @@
       <canvas id="canvasLeft"></canvas>
     </div>
 
-    <!-- RIGHT -->
     <div class="panel right">
       <h2>Right · Stage 2</h2>
       <label>N₂ (end index)</label>
@@ -161,7 +159,6 @@
       <canvas id="canvasRight"></canvas>
     </div>
 
-    <!-- Z-AXIS / VMA CONTROL -->
     <div class="panel z-axis">
       <h2>Z · Grav Axis · Control</h2>
       <div class="vma-box">
@@ -188,7 +185,6 @@
   <footer>Geometric sum: Σ aⁿ from n=N₁ to N₂ = a^{N₁} · (1 − a^{N₂−N₁+1}) / (1 − a)</footer>
 
   <script>
-    // Formula from the image
     const formulaTex = String.raw`\sum_{n=N_1}^{N_2} a^n = a^{N_1}\sum_{n=0}^{N_2-N_1} a^n = a^{N_1}\frac{1-a^{N_2-N_1+1}}{1-a} = \frac{a^{N_1}-a^{N_2+1}}{1-a}`;
 
     function renderFormula() {
@@ -236,7 +232,6 @@
       });
       ctx.stroke();
 
-      // Highlight sum range
       ctx.fillStyle = "rgba(100, 180, 255, 0.15)";
       const startIdx = terms.findIndex(t => t.n >= n1);
       const endIdx = terms.findIndex(t => t.n > n2);
@@ -287,7 +282,6 @@
       recalculate();
     }
 
-    // Init
     window.addEventListener("load", () => {
       renderFormula();
       recalculate();
@@ -295,7 +289,6 @@
         '<div style="padding:20px; color:#adf;">KaTeX rendered formula above · ready for image drop</div>';
     });
 
-    // Live update
     ["n1","n2","a"].forEach(id => {
       document.getElementById(id).addEventListener("input", recalculate);
     });
