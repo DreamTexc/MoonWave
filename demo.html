@@ -18,9 +18,24 @@
       display: flex;
       flex-direction: column;
     }
+    /* Top file bar */
+    .file-bar {
+      background: #12121c;
+      border-bottom: 1px solid #333;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.85rem;
+    }
+    .file-bar a {
+      color: #8cf;
+      text-decoration: none;
+    }
+    .file-bar a:hover { text-decoration: underline; }
     header {
       padding: 12px 20px;
-      background: #12121c;
+      background: #161622;
       border-bottom: 1px solid #333;
       text-align: center;
     }
@@ -114,11 +129,6 @@
       background: #000;
       text-align: center;
     }
-    .image-window img, .image-window .placeholder {
-      max-width: 100%;
-      display: block;
-      margin: 0 auto;
-    }
     .placeholder {
       padding: 40px 10px;
       color: #888;
@@ -134,6 +144,18 @@
   </style>
 </head>
 <body>
+  <!-- Files at the top -->
+  <div class="file-bar">
+    <strong>MoonWave Files:</strong>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/alien.html">alien.html</a>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/demo.html">demo.html</a>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/index.html">index.html</a>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/98pallas.html">98pallas.html</a>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/alpha_control.html">alpha_control.html</a>
+    <a href="https://github.com/DreamTexc/MoonWave/blob/main/pointer.html">pointer.html</a>
+    <a href="https://alienware51.github.io/MoonWave/">Live Site</a>
+  </div>
+
   <header>
     <h1>MoonWave Mirror · Geometric Series VMA</h1>
     <p>Left 1 · Right 2 · Z-Axis (Grav) 3 · Video Master Adjustment</p>
