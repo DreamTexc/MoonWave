@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MoonWave Mirror · Geometric Sum VMA</title>
+  <title>Motorized Geometric Sum · Physics Symbols</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,303 +14,256 @@
       background: #0a0a12;
       color: #e0e0ff;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    /* Top file bar */
-    .file-bar {
-      background: #12121c;
-      border-bottom: 1px solid #333;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      font-size: 0.85rem;
-    }
-    .file-bar a {
-      color: #8cf;
-      text-decoration: none;
-    }
-    .file-bar a:hover { text-decoration: underline; }
-    header {
-      padding: 12px 20px;
-      background: #161622;
-      border-bottom: 1px solid #333;
-      text-align: center;
-    }
-    h1 { margin: 0; font-size: 1.3rem; }
-    .mirror {
-      display: grid;
-      grid-template-columns: 1fr 1fr 280px;
-      gap: 16px;
       padding: 16px;
-      flex: 1;
     }
-    .panel {
+    h1 { text-align: center; margin: 0 0 16px; font-size: 1.4rem; }
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .left-panel, .right-panel {
       background: #161622;
       border: 1px solid #333;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
-      min-height: 320px;
     }
-    .panel h2 { margin-top: 0; font-size: 1rem; color: #88f; }
-    .left { border-left: 4px solid #4af; }
-    .right { border-right: 4px solid #f84; }
-    .z-axis {
-      background: #1a1a28;
-      border: 1px solid #555;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    label { display: block; margin: 8px 0 4px; font-size: 0.85rem; }
-    input[type="number"], input[type="range"] {
-      width: 100%;
-      padding: 6px;
-      background: #222;
-      border: 1px solid #444;
-      color: #fff;
-      border-radius: 4px;
-    }
-    button {
-      padding: 8px 14px;
-      background: #336;
-      color: #fff;
-      border: 1px solid #55a;
-      border-radius: 6px;
-      cursor: pointer;
-      margin: 4px 0;
-    }
-    button:hover { background: #448; }
-    #formula-display {
-      font-size: 1.1rem;
+    #formula {
+      font-size: 1.4rem;
       text-align: center;
       margin: 12px 0;
-      min-height: 80px;
+      min-height: 70px;
     }
-    canvas {
-      width: 100%;
-      height: 180px;
+    .motor-area {
+      position: relative;
+      height: 220px;
       background: #0d0d18;
-      border-radius: 6px;
-      border: 1px solid #333;
-    }
-    .vma-box {
-      background: #101018;
-      border: 2px solid #6af;
       border-radius: 8px;
-      padding: 10px;
+      border: 1px solid #444;
+      margin: 12px 0;
+      overflow: hidden;
     }
-    .vma-box h3 { margin: 0 0 8px; font-size: 0.95rem; color: #8cf; }
-    .slot {
+    .sum-symbol {
+      position: absolute;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+      font-size: 72px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+    .sum-symbol:hover { transform: translateX(-50%) scale(1.05); }
+    .drop-target {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 80px;
+      border: 2px dashed #6af;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      background: rgba(100,180,255,0.05);
+    }
+    .dropping-e {
+      position: absolute;
+      font-size: 48px;
+      color: #8cf;
+      pointer-events: none;
+      animation: drop 0.8s ease-in forwards;
+    }
+    @keyframes drop {
+      0% { top: 30px; opacity: 1; }
+      100% { top: 140px; opacity: 1; }
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    input, button {
+      padding: 8px 12px;
+      background: #222;
+      border: 1px solid #555;
+      color: #fff;
+      border-radius: 6px;
+    }
+    button { cursor: pointer; background: #336; }
+    button:hover { background: #448; }
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .symbol-btn {
+      aspect-ratio: 1;
+      font-size: 28px;
+      background: #1a1a28;
+      border: 1px solid #555;
+      border-radius: 6px;
+      color: #adf;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .symbol-btn:hover { background: #2a2a40; border-color: #8cf; }
+    .insert-square {
+      width: 100%;
+      height: 160px;
       margin-top: 12px;
       background: #0a0a14;
-      border: 1px dashed #555;
-      border-radius: 6px;
-      padding: 8px;
-      min-height: 80px;
-    }
-    textarea {
-      width: 100%;
-      height: 70px;
-      background: #111;
-      color: #adf;
-      border: none;
-      resize: vertical;
-      font-family: monospace;
-      font-size: 0.85rem;
-    }
-    .image-window {
-      margin-top: 12px;
-      border: 1px solid #444;
+      border: 2px dashed #555;
       border-radius: 8px;
-      overflow: hidden;
-      background: #000;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      color: #8cf;
+      position: relative;
     }
-    .placeholder {
-      padding: 40px 10px;
-      color: #888;
-      font-size: 0.9rem;
-    }
-    footer {
-      padding: 8px;
-      text-align: center;
-      font-size: 0.75rem;
+    .insert-square .hint {
+      position: absolute;
+      bottom: 6px;
+      font-size: 12px;
       color: #666;
-      border-top: 1px solid #222;
+    }
+    .search-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #8cf;
+    }
+    #result {
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
-  <!-- Files at the top -->
-  <div class="file-bar">
-    <strong>MoonWave Files:</strong>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/alien.html">alien.html</a>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/demo.html">demo.html</a>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/index.html">index.html</a>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/98pallas.html">98pallas.html</a>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/alpha_control.html">alpha_control.html</a>
-    <a href="https://github.com/DreamTexc/MoonWave/blob/main/pointer.html">pointer.html</a>
-    <a href="https://alienware51.github.io/MoonWave/">Live Site</a>
-  </div>
+  <h1>Motorized Geometric Sum · Physics Notation Drop</h1>
 
-  <header>
-    <h1>MoonWave Mirror · Geometric Series VMA</h1>
-    <p>Left 1 · Right 2 · Z-Axis (Grav) 3 · Video Master Adjustment</p>
-  </header>
+  <div class="main">
+    <div class="left-panel">
+      <div id="formula"></div>
 
-  <div class="mirror">
-    <div class="panel left">
-      <h2>Left · Stage 1</h2>
-      <label>N₁ (start index)</label>
-      <input type="number" id="n1" value="0" min="0">
-      <label>a (common ratio)</label>
-      <input type="number" id="a" value="0.5" step="0.1" min="-2" max="2">
-      <div id="formula-display"></div>
-      <canvas id="canvasLeft"></canvas>
+      <div class="motor-area" id="motorArea">
+        <div class="sum-symbol" id="sumSymbol" title="Click to drop E">Σ</div>
+        <div class="drop-target" id="dropTarget"></div>
+      </div>
+
+      <div class="controls">
+        <label>N₁ <input type="number" id="n1" value="0" min="0" style="width:70px"></label>
+        <label>N₂ <input type="number" id="n2" value="8" min="0" style="width:70px"></label>
+        <label>a <input type="number" id="a" value="0.5" step="0.1" style="width:70px"></label>
+        <button onclick="recalculate()">Recalculate</button>
+        <button onclick="resetDrop()">Reset Drop</button>
+      </div>
+      <div id="result"></div>
     </div>
 
-    <div class="panel right">
-      <h2>Right · Stage 2</h2>
-      <label>N₂ (end index)</label>
-      <input type="number" id="n2" value="10" min="0">
-      <button onclick="recalculate()">Recalculate Sum</button>
-      <div id="result" style="margin-top:12px; font-family:monospace;"></div>
-      <canvas id="canvasRight"></canvas>
-    </div>
+    <div class="right-panel">
+      <h3 style="margin-top:0">Physics Symbols (U+0370 Greek & Coptic)</h3>
+      <p style="font-size:0.85rem; color:#aaa;">Click a symbol to insert it · then search its meaning</p>
+      <div class="symbol-grid" id="symbolGrid"></div>
 
-    <div class="panel z-axis">
-      <h2>Z · Grav Axis · Control</h2>
-      <div class="vma-box">
-        <h3>VMA · Video Master Adjustment</h3>
-        <label>Cycle Speed</label>
-        <input type="range" id="speed" min="0" max="100" value="30">
-        <button id="cycleBtn" onclick="toggleCycle()">Start Cycle (Tangent)</button>
-        <button onclick="resetView()">Reset</button>
+      <div class="insert-square" id="insertSquare">
+        <span class="hint">Insertable square</span>
       </div>
-
-      <div class="slot">
-        <strong>Copy / Paste Slot</strong>
-        <textarea id="pasteSlot" placeholder="Paste notes, replacement formulas, or code here..."></textarea>
-      </div>
-
-      <div class="image-window">
-        <div class="placeholder" id="imageHolder">
-          Formula window — ready for image or KaTeX render
-        </div>
-      </div>
+      <a class="search-link" id="searchLink" href="#" target="_blank" style="display:none">Google meaning of selected symbol</a>
     </div>
   </div>
-
-  <footer>Geometric sum: Σ aⁿ from n=N₁ to N₂ = a^{N₁} · (1 − a^{N₂−N₁+1}) / (1 − a)</footer>
 
   <script>
-    const formulaTex = String.raw`\sum_{n=N_1}^{N_2} a^n = a^{N_1}\sum_{n=0}^{N_2-N_1} a^n = a^{N_1}\frac{1-a^{N_2-N_1+1}}{1-a} = \frac{a^{N_1}-a^{N_2+1}}{1-a}`;
+    const formulaTex = String.raw`\sum_{n=N_1}^{N_2} a^n = \frac{a^{N_1}-a^{N_2+1}}{1-a}`;
+
+    // 10 symbols from Greek and Coptic (U+0370 block)
+    const symbols = [
+      { char: "α", name: "alpha", query: "alpha particle physics meaning" },
+      { char: "β", name: "beta", query: "beta decay physics meaning" },
+      { char: "γ", name: "gamma", query: "gamma ray physics meaning" },
+      { char: "δ", name: "delta", query: "delta function Dirac physics meaning" },
+      { char: "ε", name: "epsilon", query: "epsilon permittivity physics meaning" },
+      { char: "θ", name: "theta", query: "theta angle physics meaning" },
+      { char: "λ", name: "lambda", query: "lambda wavelength physics meaning" },
+      { char: "π", name: "pi", query: "pi constant physics meaning" },
+      { char: "σ", name: "sigma", query: "sigma stress tensor physics meaning" },
+      { char: "ω", name: "omega", query: "omega angular frequency physics meaning" }
+    ];
 
     function renderFormula() {
-      const el = document.getElementById("formula-display");
-      katex.render(formulaTex, el, { displayMode: true, throwOnError: false });
+      katex.render(formulaTex, document.getElementById("formula"), { displayMode: true, throwOnError: false });
     }
 
     function geometricSum(a, n1, n2) {
       if (a === 1) return n2 - n1 + 1;
-      if (a === -1 && (n2 - n1) % 2 === 1) return 0;
       const num = Math.pow(a, n1) - Math.pow(a, n2 + 1);
       const den = 1 - a;
       return num / den;
     }
 
-    function drawGraph(canvas, a, n1, n2, highlight = false) {
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width = canvas.clientWidth * 2;
-      const h = canvas.height = 360;
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, h/2); ctx.lineTo(w, h/2);
-      ctx.stroke();
-
-      const terms = [];
-      for (let n = Math.max(0, n1-2); n <= n2+2; n++) {
-        terms.push({ n, y: Math.pow(a, n) });
-      }
-      if (!terms.length) return;
-
-      const maxY = Math.max(...terms.map(t => Math.abs(t.y)), 1);
-      const scaleY = (h * 0.4) / maxY;
-      const stepX = w / (terms.length + 1);
-
-      ctx.strokeStyle = highlight ? "#8cf" : "#6af";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      terms.forEach((t, i) => {
-        const x = (i + 1) * stepX;
-        const y = h/2 - t.y * scaleY;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(100, 180, 255, 0.15)";
-      const startIdx = terms.findIndex(t => t.n >= n1);
-      const endIdx = terms.findIndex(t => t.n > n2);
-      if (startIdx >= 0) {
-        const x1 = (startIdx + 1) * stepX;
-        const x2 = ((endIdx > 0 ? endIdx : terms.length) ) * stepX;
-        ctx.fillRect(x1 - stepX/2, 20, x2 - x1, h - 40);
-      }
-    }
-
     function recalculate() {
       const a = parseFloat(document.getElementById("a").value) || 0.5;
       const n1 = parseInt(document.getElementById("n1").value) || 0;
-      const n2 = parseInt(document.getElementById("n2").value) || 10;
+      const n2 = parseInt(document.getElementById("n2").value) || 8;
       const sum = geometricSum(a, n1, n2);
       document.getElementById("result").innerHTML =
-        `Sum = <strong>${sum.toFixed(6)}</strong><br>` +
-        `Terms: ${n2 - n1 + 1}`;
-      drawGraph(document.getElementById("canvasLeft"), a, n1, n2, false);
-      drawGraph(document.getElementById("canvasRight"), a, n1, n2, true);
+        `Closed form ≈ <strong>${sum.toFixed(6)}</strong> · terms: ${n2 - n1 + 1}`;
     }
 
-    let cycling = false;
-    let cycleId = null;
-    let phase = 0;
+    // Motorized drop
+    document.getElementById("sumSymbol").addEventListener("click", () => {
+      const motor = document.getElementById("motorArea");
+      const e = document.createElement("div");
+      e.className = "dropping-e";
+      e.textContent = "E";
+      e.style.left = "50%";
+      e.style.transform = "translateX(-50%)";
+      motor.appendChild(e);
+      setTimeout(() => {
+        document.getElementById("dropTarget").textContent = "E";
+        e.remove();
+      }, 780);
+    });
 
-    function toggleCycle() {
-      cycling = !cycling;
-      document.getElementById("cycleBtn").textContent = cycling ? "Stop Cycle" : "Start Cycle (Tangent)";
-      if (cycling) {
-        cycleId = setInterval(() => {
-          phase += (parseInt(document.getElementById("speed").value) || 30) / 100;
-          const a = 0.3 + 0.7 * Math.sin(phase);
-          document.getElementById("a").value = a.toFixed(2);
-          recalculate();
-        }, 80);
-      } else {
-        clearInterval(cycleId);
-      }
+    function resetDrop() {
+      document.getElementById("dropTarget").textContent = "";
     }
 
-    function resetView() {
-      document.getElementById("n1").value = 0;
-      document.getElementById("n2").value = 10;
-      document.getElementById("a").value = 0.5;
-      document.getElementById("pasteSlot").value = "";
-      if (cycling) toggleCycle();
-      recalculate();
-    }
+    // Symbol grid
+    const grid = document.getElementById("symbolGrid");
+    const insertSq = document.getElementById("insertSquare");
+    const searchLink = document.getElementById("searchLink");
+
+    symbols.forEach(sym => {
+      const btn = document.createElement("button");
+      btn.className = "symbol-btn";
+      btn.textContent = sym.char;
+      btn.title = sym.name;
+      btn.addEventListener("click", () => {
+        insertSq.innerHTML = sym.char + '<span class="hint">Insertable square</span>';
+        searchLink.style.display = "inline-block";
+        searchLink.href = "https://www.google.com/search?q=" + encodeURIComponent(sym.query);
+        searchLink.textContent = `Google: ${sym.name} (${sym.char}) meaning`;
+      });
+      grid.appendChild(btn);
+    });
 
     window.addEventListener("load", () => {
       renderFormula();
       recalculate();
-      document.getElementById("imageHolder").innerHTML =
-        '<div style="padding:20px; color:#adf;">KaTeX rendered formula above · ready for image drop</div>';
     });
 
-    ["n1","n2","a"].forEach(id => {
+    ["n1", "n2", "a"].forEach(id => {
       document.getElementById(id).addEventListener("input", recalculate);
     });
   </script>
