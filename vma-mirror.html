@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Motorized Geometric Sum · Center Vector · 1000x Zoom</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -15,20 +15,21 @@
       color: #e0e0ff;
       min-height: 100vh;
       overflow: hidden;
+      touch-action: none;
     }
     .viewport {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
       position: relative;
-      cursor: grab;
+      touch-action: none;
     }
-    .viewport.dragging { cursor: grabbing; }
     .page-content {
       transform-origin: 50% 50%;
-      transition: transform 0.15s ease-out;
+      transition: transform 0.08s linear;
       padding: 40px 20px;
       min-height: 100vh;
+      will-change: transform;
     }
     h1 { text-align: center; margin: 0 0 16px; font-size: 1.4rem; }
     .main {
@@ -37,7 +38,9 @@
       gap: 20px;
       max-width: 1100px;
       margin: 0 auto;
-      position: relative;
+    }
+    @media (max-width: 800px) {
+      .main { grid-template-columns: 1fr; }
     }
     .center-reticle {
       position: fixed;
@@ -257,14 +260,12 @@
     </div>
   </div>
 
-  <div class="center-reticle">
-    <div class="dot"></div>
-  </div>
+  <div class="center-reticle"><div class="dot"></div></div>
   <div class="vector-label">VECTOR RECOM · CENTER ONLY</div>
 
   <div class="zoom-gadget">
     <strong>ZOOM GADGET</strong><br>
-    Scroll to zoom · Double-tap to reset<br>
+    Pinch / Scroll to zoom · Double-tap to reset<br>
     Current: <span id="zoomLevel">1×</span>
   </div>
 
@@ -340,41 +341,79 @@
       grid.appendChild(btn);
     });
 
-    // Zoom gadget — scroll to zoom (up to 1000×), double-tap to reset
+    // ===== Zoom + Mobile Touch Support =====
     const viewport = document.getElementById("viewport");
     const pageContent = document.getElementById("pageContent");
     const zoomLevelEl = document.getElementById("zoomLevel");
     let scale = 1;
     const MIN_SCALE = 0.25;
     const MAX_SCALE = 1000;
-    let lastTap = 0;
 
     function applyScale() {
       pageContent.style.transform = `scale(${scale})`;
-      zoomLevelEl.textContent = scale.toFixed(2) + "×";
+      zoomLevelEl.textContent = (scale >= 100 ? scale.toFixed(0) : scale.toFixed(2)) + "×";
     }
 
+    // Mouse wheel
     viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
-      const delta = e.deltaY > 0 ? 0.9 : 1.12;
+      const delta = e.deltaY > 0 ? 0.92 : 1.08;
       scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * delta));
       applyScale();
     }, { passive: false });
 
-    viewport.addEventListener("dblclick", () => {
+    // Double-click / double-tap reset
+    let lastTap = 0;
+    function resetZoom() {
       scale = 1;
       applyScale();
-    });
+    }
+    viewport.addEventListener("dblclick", resetZoom);
 
-    // Double-tap support (touch)
     viewport.addEventListener("touchend", (e) => {
+      if (e.touches.length > 0) return;
       const now = Date.now();
-      if (now - lastTap < 300) {
-        scale = 1;
-        applyScale();
+      if (now - lastTap < 320) {
+        resetZoom();
         e.preventDefault();
       }
       lastTap = now;
+    });
+
+    // Pinch-to-zoom
+    let initialDistance = 0;
+    let initialScale = 1;
+
+    function getDistance(t1, t2) {
+      const dx = t1.clientX - t2.clientX;
+      const dy = t1.clientY - t2.clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        initialDistance = getDistance(e.touches[0], e.touches[1]);
+        initialScale = scale;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const dist = getDistance(e.touches[0], e.touches[1]);
+        if (initialDistance > 0) {
+          const factor = dist / initialDistance;
+          scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, initialScale * factor));
+          applyScale();
+        }
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) {
+        initialDistance = 0;
+      }
     });
 
     window.addEventListener("load", () => {
