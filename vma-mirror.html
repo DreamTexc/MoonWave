@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Motorized Geometric Sum · Physics Symbols</title>
+  <title>Motorized Geometric Sum · Center Vector · 1000x Zoom</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <style>
@@ -14,7 +14,21 @@
       background: #0a0a12;
       color: #e0e0ff;
       min-height: 100vh;
-      padding: 16px;
+      overflow: hidden;
+    }
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+    }
+    .viewport.dragging { cursor: grabbing; }
+    .page-content {
+      transform-origin: 50% 50%;
+      transition: transform 0.15s ease-out;
+      padding: 40px 20px;
+      min-height: 100vh;
     }
     h1 { text-align: center; margin: 0 0 16px; font-size: 1.4rem; }
     .main {
@@ -23,6 +37,51 @@
       gap: 20px;
       max-width: 1100px;
       margin: 0 auto;
+      position: relative;
+    }
+    .center-reticle {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px;
+      height: 120px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .center-reticle::before,
+    .center-reticle::after {
+      content: "";
+      position: absolute;
+      background: rgba(100, 200, 255, 0.6);
+    }
+    .center-reticle::before {
+      left: 50%; top: 0; width: 2px; height: 100%;
+      transform: translateX(-50%);
+    }
+    .center-reticle::after {
+      top: 50%; left: 0; height: 2px; width: 100%;
+      transform: translateY(-50%);
+    }
+    .center-reticle .dot {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 8px; height: 8px;
+      background: #8cf;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px #8cf;
+    }
+    .vector-label {
+      position: fixed;
+      left: 50%;
+      top: calc(50% - 80px);
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #8cf;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
     }
     .left-panel, .right-panel {
       background: #161622;
@@ -53,9 +112,7 @@
       font-size: 72px;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.1s;
     }
-    .sum-symbol:hover { transform: translateX(-50%) scale(1.05); }
     .drop-target {
       position: absolute;
       bottom: 16px;
@@ -147,46 +204,73 @@
       font-family: monospace;
       font-size: 0.95rem;
     }
+    .zoom-gadget {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #12121c;
+      border: 1px solid #555;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      z-index: 20;
+      color: #adf;
+    }
+    .zoom-gadget strong { color: #8cf; }
   </style>
 </head>
 <body>
-  <h1>Motorized Geometric Sum · Physics Notation Drop</h1>
+  <div class="viewport" id="viewport">
+    <div class="page-content" id="pageContent">
+      <h1>Motorized Geometric Sum · Center Vector · 1000× Zoom</h1>
 
-  <div class="main">
-    <div class="left-panel">
-      <div id="formula"></div>
+      <div class="main">
+        <div class="left-panel">
+          <div id="formula"></div>
 
-      <div class="motor-area" id="motorArea">
-        <div class="sum-symbol" id="sumSymbol" title="Click to drop E">Σ</div>
-        <div class="drop-target" id="dropTarget"></div>
+          <div class="motor-area" id="motorArea">
+            <div class="sum-symbol" id="sumSymbol" title="Click to drop E">Σ</div>
+            <div class="drop-target" id="dropTarget"></div>
+          </div>
+
+          <div class="controls">
+            <label>N₁ <input type="number" id="n1" value="0" min="0" style="width:70px"></label>
+            <label>N₂ <input type="number" id="n2" value="8" min="0" style="width:70px"></label>
+            <label>a <input type="number" id="a" value="0.5" step="0.1" style="width:70px"></label>
+            <button onclick="recalculate()">Recalculate</button>
+            <button onclick="resetDrop()">Reset Drop</button>
+          </div>
+          <div id="result"></div>
+        </div>
+
+        <div class="right-panel">
+          <h3 style="margin-top:0">Physics Symbols (U+0370)</h3>
+          <p style="font-size:0.85rem; color:#aaa;">Click a symbol to insert it</p>
+          <div class="symbol-grid" id="symbolGrid"></div>
+
+          <div class="insert-square" id="insertSquare">
+            <span class="hint">Insertable square</span>
+          </div>
+          <a class="search-link" id="searchLink" href="#" target="_blank" style="display:none">Google meaning</a>
+        </div>
       </div>
-
-      <div class="controls">
-        <label>N₁ <input type="number" id="n1" value="0" min="0" style="width:70px"></label>
-        <label>N₂ <input type="number" id="n2" value="8" min="0" style="width:70px"></label>
-        <label>a <input type="number" id="a" value="0.5" step="0.1" style="width:70px"></label>
-        <button onclick="recalculate()">Recalculate</button>
-        <button onclick="resetDrop()">Reset Drop</button>
-      </div>
-      <div id="result"></div>
     </div>
+  </div>
 
-    <div class="right-panel">
-      <h3 style="margin-top:0">Physics Symbols (U+0370 Greek & Coptic)</h3>
-      <p style="font-size:0.85rem; color:#aaa;">Click a symbol to insert it · then search its meaning</p>
-      <div class="symbol-grid" id="symbolGrid"></div>
+  <div class="center-reticle">
+    <div class="dot"></div>
+  </div>
+  <div class="vector-label">VECTOR RECOM · CENTER ONLY</div>
 
-      <div class="insert-square" id="insertSquare">
-        <span class="hint">Insertable square</span>
-      </div>
-      <a class="search-link" id="searchLink" href="#" target="_blank" style="display:none">Google meaning of selected symbol</a>
-    </div>
+  <div class="zoom-gadget">
+    <strong>ZOOM GADGET</strong><br>
+    Scroll to zoom · Double-tap to reset<br>
+    Current: <span id="zoomLevel">1×</span>
   </div>
 
   <script>
     const formulaTex = String.raw`\sum_{n=N_1}^{N_2} a^n = \frac{a^{N_1}-a^{N_2+1}}{1-a}`;
 
-    // 10 symbols from Greek and Coptic (U+0370 block)
     const symbols = [
       { char: "α", name: "alpha", query: "alpha particle physics meaning" },
       { char: "β", name: "beta", query: "beta decay physics meaning" },
@@ -220,7 +304,6 @@
         `Closed form ≈ <strong>${sum.toFixed(6)}</strong> · terms: ${n2 - n1 + 1}`;
     }
 
-    // Motorized drop
     document.getElementById("sumSymbol").addEventListener("click", () => {
       const motor = document.getElementById("motorArea");
       const e = document.createElement("div");
@@ -239,7 +322,6 @@
       document.getElementById("dropTarget").textContent = "";
     }
 
-    // Symbol grid
     const grid = document.getElementById("symbolGrid");
     const insertSq = document.getElementById("insertSquare");
     const searchLink = document.getElementById("searchLink");
@@ -253,9 +335,46 @@
         insertSq.innerHTML = sym.char + '<span class="hint">Insertable square</span>';
         searchLink.style.display = "inline-block";
         searchLink.href = "https://www.google.com/search?q=" + encodeURIComponent(sym.query);
-        searchLink.textContent = `Google: ${sym.name} (${sym.char}) meaning`;
+        searchLink.textContent = `Google: ${sym.name} (${sym.char})`;
       });
       grid.appendChild(btn);
+    });
+
+    // Zoom gadget — scroll to zoom (up to 1000×), double-tap to reset
+    const viewport = document.getElementById("viewport");
+    const pageContent = document.getElementById("pageContent");
+    const zoomLevelEl = document.getElementById("zoomLevel");
+    let scale = 1;
+    const MIN_SCALE = 0.25;
+    const MAX_SCALE = 1000;
+    let lastTap = 0;
+
+    function applyScale() {
+      pageContent.style.transform = `scale(${scale})`;
+      zoomLevelEl.textContent = scale.toFixed(2) + "×";
+    }
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.12;
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * delta));
+      applyScale();
+    }, { passive: false });
+
+    viewport.addEventListener("dblclick", () => {
+      scale = 1;
+      applyScale();
+    });
+
+    // Double-tap support (touch)
+    viewport.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        scale = 1;
+        applyScale();
+        e.preventDefault();
+      }
+      lastTap = now;
     });
 
     window.addEventListener("load", () => {
