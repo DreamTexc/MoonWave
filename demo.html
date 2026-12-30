@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Motorized Geometric Sum · Pan + Zoom</title>
+  <title>Fluid Scroll · Geometric Sum + Symbols</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <style>
@@ -28,29 +28,157 @@
     .viewport.dragging { cursor: grabbing; }
     .page-content {
       transform-origin: 0 0;
-      transition: none;
-      padding: 40px 20px;
+      padding: 24px 16px 120px;
       min-height: 100vh;
       will-change: transform;
     }
-    h1 { text-align: center; margin: 0 0 16px; font-size: 1.4rem; }
-    .main {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
-      max-width: 1100px;
-      margin: 0 auto;
+    h1 { text-align: center; margin: 0 0 20px; font-size: 1.3rem; }
+    .section {
+      background: #161622;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
     }
-    @media (max-width: 800px) {
-      .main { grid-template-columns: 1fr; }
+    #formula {
+      font-size: 1.3rem;
+      text-align: center;
+      margin: 8px 0 12px;
+      min-height: 60px;
+    }
+    .motor-area {
+      position: relative;
+      height: 180px;
+      background: #0d0d18;
+      border-radius: 8px;
+      border: 1px solid #444;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .sum-symbol {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      transform: translateX(-50%);
+      font-size: 60px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .drop-target {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border: 2px dashed #6af;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: rgba(100,180,255,0.05);
+    }
+    .dropping-e {
+      position: absolute;
+      font-size: 40px;
+      color: #8cf;
+      pointer-events: none;
+      animation: drop 0.7s ease-in forwards;
+    }
+    @keyframes drop {
+      0% { top: 20px; opacity: 1; }
+      100% { top: 100px; opacity: 1; }
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      justify-content: center;
+    }
+    input, button {
+      padding: 7px 10px;
+      background: #222;
+      border: 1px solid #555;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    button { cursor: pointer; background: #336; }
+    button:hover { background: #448; }
+    #result {
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .symbol-section h3 { margin: 0 0 8px; text-align: center; }
+    .symbol-section p { font-size: 0.8rem; color: #aaa; text-align: center; margin: 0 0 12px; }
+    .floating-symbols {
+      position: relative;
+      height: 220px;
+      background: #0d0d18;
+      border-radius: 8px;
+      border: 1px dashed #444;
+      margin-bottom: 12px;
+    }
+    .symbol-btn {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      font-size: 20px;
+      background: #1a1a28;
+      border: 1px solid #555;
+      border-radius: 50%;
+      color: #adf;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .symbol-btn:hover, .symbol-btn:active {
+      background: #2a2a40;
+      border-color: #8cf;
+    }
+    .insert-square {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      background: #0a0a14;
+      border: 2px dashed #555;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: #8cf;
+      position: relative;
+    }
+    .insert-square .hint {
+      position: absolute;
+      bottom: 4px;
+      font-size: 10px;
+      color: #666;
+    }
+    .search-link {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #8cf;
+      text-align: center;
     }
     .center-reticle {
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 120px;
-      height: 120px;
+      width: 100px;
+      height: 100px;
       pointer-events: none;
       z-index: 10;
     }
@@ -58,166 +186,44 @@
     .center-reticle::after {
       content: "";
       position: absolute;
-      background: rgba(100, 200, 255, 0.6);
+      background: rgba(100, 200, 255, 0.5);
     }
     .center-reticle::before {
-      left: 50%; top: 0; width: 2px; height: 100%;
+      left: 50%; top: 0; width: 1px; height: 100%;
       transform: translateX(-50%);
     }
     .center-reticle::after {
-      top: 50%; left: 0; height: 2px; width: 100%;
+      top: 50%; left: 0; height: 1px; width: 100%;
       transform: translateY(-50%);
     }
     .center-reticle .dot {
       position: absolute;
       left: 50%; top: 50%;
-      width: 8px; height: 8px;
+      width: 6px; height: 6px;
       background: #8cf;
       border-radius: 50%;
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 12px #8cf;
     }
     .vector-label {
       position: fixed;
       left: 50%;
-      top: calc(50% - 80px);
+      top: calc(50% - 70px);
       transform: translateX(-50%);
-      font-size: 12px;
+      font-size: 11px;
       color: #8cf;
       pointer-events: none;
       z-index: 10;
       text-align: center;
     }
-    .left-panel, .right-panel {
-      background: #161622;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    #formula {
-      font-size: 1.4rem;
-      text-align: center;
-      margin: 12px 0;
-      min-height: 70px;
-    }
-    .motor-area {
-      position: relative;
-      height: 220px;
-      background: #0d0d18;
-      border-radius: 8px;
-      border: 1px solid #444;
-      margin: 12px 0;
-      overflow: hidden;
-    }
-    .sum-symbol {
-      position: absolute;
-      left: 50%;
-      top: 20px;
-      transform: translateX(-50%);
-      font-size: 72px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .drop-target {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 80px;
-      border: 2px dashed #6af;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      background: rgba(100,180,255,0.05);
-    }
-    .dropping-e {
-      position: absolute;
-      font-size: 48px;
-      color: #8cf;
-      pointer-events: none;
-      animation: drop 0.8s ease-in forwards;
-    }
-    @keyframes drop {
-      0% { top: 30px; opacity: 1; }
-      100% { top: 140px; opacity: 1; }
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    input, button {
-      padding: 8px 12px;
-      background: #222;
-      border: 1px solid #555;
-      color: #fff;
-      border-radius: 6px;
-    }
-    button { cursor: pointer; background: #336; }
-    button:hover { background: #448; }
-    .symbol-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .symbol-btn {
-      aspect-ratio: 1;
-      font-size: 28px;
-      background: #1a1a28;
-      border: 1px solid #555;
-      border-radius: 6px;
-      color: #adf;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .symbol-btn:hover { background: #2a2a40; border-color: #8cf; }
-    .insert-square {
-      width: 100%;
-      height: 160px;
-      margin-top: 12px;
-      background: #0a0a14;
-      border: 2px dashed #555;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 64px;
-      color: #8cf;
-      position: relative;
-    }
-    .insert-square .hint {
-      position: absolute;
-      bottom: 6px;
-      font-size: 12px;
-      color: #666;
-    }
-    .search-link {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.85rem;
-      color: #8cf;
-    }
-    #result {
-      margin-top: 10px;
-      font-family: monospace;
-      font-size: 0.95rem;
-    }
     .zoom-gadget {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
+      bottom: 12px;
+      right: 12px;
       background: #12121c;
       border: 1px solid #555;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
       z-index: 20;
       color: #adf;
     }
@@ -227,48 +233,45 @@
 <body>
   <div class="viewport" id="viewport">
     <div class="page-content" id="pageContent">
-      <h1>Motorized Geometric Sum · Pan + Zoom</h1>
+      <h1>Fluid Scroll · Geometric Sum + Symbols</h1>
 
-      <div class="main">
-        <div class="left-panel">
-          <div id="formula"></div>
-
-          <div class="motor-area" id="motorArea">
-            <div class="sum-symbol" id="sumSymbol" title="Click to drop E">Σ</div>
-            <div class="drop-target" id="dropTarget"></div>
-          </div>
-
-          <div class="controls">
-            <label>N₁ <input type="number" id="n1" value="0" min="0" style="width:70px"></label>
-            <label>N₂ <input type="number" id="n2" value="8" min="0" style="width:70px"></label>
-            <label>a <input type="number" id="a" value="0.5" step="0.1" style="width:70px"></label>
-            <button onclick="recalculate()">Recalculate</button>
-            <button onclick="resetDrop()">Reset Drop</button>
-          </div>
-          <div id="result"></div>
+      <!-- Version 1: Geometric Sum -->
+      <div class="section">
+        <div id="formula"></div>
+        <div class="motor-area" id="motorArea">
+          <div class="sum-symbol" id="sumSymbol" title="Click to drop E">Σ</div>
+          <div class="drop-target" id="dropTarget"></div>
         </div>
-
-        <div class="right-panel">
-          <h3 style="margin-top:0">Physics Symbols (U+0370)</h3>
-          <p style="font-size:0.85rem; color:#aaa;">Click a symbol to insert it</p>
-          <div class="symbol-grid" id="symbolGrid"></div>
-
-          <div class="insert-square" id="insertSquare">
-            <span class="hint">Insertable square</span>
-          </div>
-          <a class="search-link" id="searchLink" href="#" target="_blank" style="display:none">Google meaning</a>
+        <div class="controls">
+          <label>N₁ <input type="number" id="n1" value="0" min="0" style="width:60px"></label>
+          <label>N₂ <input type="number" id="n2" value="8" min="0" style="width:60px"></label>
+          <label>a <input type="number" id="a" value="0.5" step="0.1" style="width:60px"></label>
+          <button onclick="recalculate()">Recalc</button>
+          <button onclick="resetDrop()">Reset</button>
         </div>
+        <div id="result"></div>
+      </div>
+
+      <!-- Version 2: Symbols -->
+      <div class="section symbol-section">
+        <h3>Physics Symbols (U+0370)</h3>
+        <p>Free-floating · tap to insert</p>
+        <div class="floating-symbols" id="floatingSymbols"></div>
+        <div class="insert-square" id="insertSquare">
+          <span class="hint">insert</span>
+        </div>
+        <a class="search-link" id="searchLink" href="#" target="_blank" style="display:none">Google meaning</a>
       </div>
     </div>
   </div>
 
   <div class="center-reticle"><div class="dot"></div></div>
-  <div class="vector-label">VECTOR RECOM · CENTER ONLY</div>
+  <div class="vector-label">VECTOR RECOM · CENTER</div>
 
   <div class="zoom-gadget">
-    <strong>ZOOM + PAN</strong><br>
-    Drag to pan · Pinch/Scroll to zoom · Double-tap to reset<br>
-    Current: <span id="zoomLevel">1×</span>
+    <strong>PAN + ZOOM</strong><br>
+    Drag / 1-finger pan · Pinch or scroll zoom · Double-tap reset<br>
+    <span id="zoomLevel">1×</span>
   </div>
 
   <script>
@@ -304,7 +307,7 @@
       const n2 = parseInt(document.getElementById("n2").value) || 8;
       const sum = geometricSum(a, n1, n2);
       document.getElementById("result").innerHTML =
-        `Closed form ≈ <strong>${sum.toFixed(6)}</strong> · terms: ${n2 - n1 + 1}`;
+        `≈ <strong>${sum.toFixed(6)}</strong> · ${n2 - n1 + 1} terms`;
     }
 
     document.getElementById("sumSymbol").addEventListener("click", () => {
@@ -318,39 +321,46 @@
       setTimeout(() => {
         document.getElementById("dropTarget").textContent = "E";
         e.remove();
-      }, 780);
+      }, 680);
     });
 
     function resetDrop() {
       document.getElementById("dropTarget").textContent = "";
     }
 
-    const grid = document.getElementById("symbolGrid");
+    // Free-floating smaller symbols
+    const floatBox = document.getElementById("floatingSymbols");
     const insertSq = document.getElementById("insertSquare");
     const searchLink = document.getElementById("searchLink");
 
-    symbols.forEach(sym => {
+    symbols.forEach((sym, i) => {
       const btn = document.createElement("button");
       btn.className = "symbol-btn";
       btn.textContent = sym.char;
       btn.title = sym.name;
-      btn.addEventListener("click", () => {
-        insertSq.innerHTML = sym.char + '<span class="hint">Insertable square</span>';
-        searchLink.style.display = "inline-block";
+      // scatter randomly inside the float box
+      const left = 8 + Math.random() * 70;
+      const top = 8 + Math.random() * 70;
+      btn.style.left = left + "%";
+      btn.style.top = top + "%";
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        insertSq.innerHTML = sym.char + '<span class="hint">insert</span>';
+        searchLink.style.display = "block";
         searchLink.href = "https://www.google.com/search?q=" + encodeURIComponent(sym.query);
         searchLink.textContent = `Google: ${sym.name} (${sym.char})`;
       });
-      grid.appendChild(btn);
+      floatBox.appendChild(btn);
     });
 
-    // ===== Pan + Zoom (desktop + mobile) =====
+    // ===== Pan + Zoom =====
     const viewport = document.getElementById("viewport");
     const pageContent = document.getElementById("pageContent");
     const zoomLevelEl = document.getElementById("zoomLevel");
 
     let scale = 1;
     let tx = 0, ty = 0;
-    const MIN_SCALE = 0.25;
+    const MIN_SCALE = 0.3;
     const MAX_SCALE = 1000;
 
     let isDragging = false;
@@ -369,7 +379,6 @@
       applyTransform();
     }
 
-    // Mouse wheel zoom
     viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
       const delta = e.deltaY > 0 ? 0.92 : 1.08;
@@ -377,11 +386,9 @@
       applyTransform();
     }, { passive: false });
 
-    // Double-click / double-tap reset
     let lastTap = 0;
     viewport.addEventListener("dblclick", resetView);
 
-    // Drag to pan (mouse)
     viewport.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       isDragging = true;
@@ -404,7 +411,6 @@
       viewport.classList.remove("dragging");
     });
 
-    // Touch: pan + pinch
     let initialDistance = 0;
     let initialScale = 1;
     let touchStartX = 0, touchStartY = 0;
@@ -452,9 +458,7 @@
       if (e.touches.length === 0) {
         isDragging = false;
         const now = Date.now();
-        if (now - lastTap < 320) {
-          resetView();
-        }
+        if (now - lastTap < 320) resetView();
         lastTap = now;
       }
     });
