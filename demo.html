@@ -264,31 +264,31 @@
       box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
     }
     .zoom-gadget strong { color: #00ffff; text-shadow: 0 0 4px #00ffff; }
-    /* Peripheral scroll buttons */
+    /* Peripheral scroll buttons - visible on desktop & mobile */
     .scroll-btn {
       position: fixed;
-      left: 12px;
-      width: 48px;
-      height: 48px;
+      left: 16px;
+      width: 52px;
+      height: 52px;
       background: #050510;
-      border: 1px solid #00ffff;
+      border: 2px solid #00ffff;
       border-radius: 50%;
       color: #00ffff;
-      font-size: 22px;
+      font-size: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 20;
-      box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      z-index: 25;
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
       user-select: none;
     }
     .scroll-btn:hover, .scroll-btn:active {
       background: #001a1a;
-      box-shadow: 0 0 16px #00ffff;
+      box-shadow: 0 0 20px #00ffff;
     }
-    .scroll-up { top: 50%; transform: translateY(-70px); }
-    .scroll-down { top: 50%; transform: translateY(20px); }
+    .scroll-up { top: calc(50% - 70px); }
+    .scroll-down { top: calc(50% + 20px); }
   </style>
 </head>
 <body>
@@ -296,7 +296,7 @@
     <div class="page-content" id="pageContent">
       <h1>Fluid Scroll · Geometric Sum + Symbols</h1>
 
-      <!-- Version 1: Geometric Sum -->
+      <!-- Geometric Sum section -->
       <div class="section">
         <div id="formula"></div>
         <div class="motor-area" id="motorArea">
@@ -313,7 +313,7 @@
         <div id="result"></div>
       </div>
 
-      <!-- Version 2: Symbols -->
+      <!-- Physics Symbols / gadgets section -->
       <div class="section symbol-section">
         <h3>Physics Symbols (U+0370)</h3>
         <a class="paper-link" href="https://www.unicode.org/Public/18.0.0/charts/PDF/U0370.pdf" target="_blank">Greek and Coptic Chart (U+0370 PDF)</a>
@@ -450,11 +450,11 @@
 
     document.getElementById("scrollUp").addEventListener("click", (e) => {
       e.stopPropagation();
-      scrollBy(80);
+      scrollBy(120);
     });
     document.getElementById("scrollDown").addEventListener("click", (e) => {
       e.stopPropagation();
-      scrollBy(-80);
+      scrollBy(-120);
     });
 
     viewport.addEventListener("wheel", (e) => {
