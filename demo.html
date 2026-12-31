@@ -11,8 +11,8 @@
     body {
       margin: 0;
       font-family: system-ui, sans-serif;
-      background: #0a0a12;
-      color: #e0e0ff;
+      background: #050510;
+      color: #ffffff;
       min-height: 100vh;
       overflow: hidden;
       touch-action: none;
@@ -28,35 +28,44 @@
     .viewport.dragging { cursor: grabbing; }
     .page-content {
       transform-origin: 0 0;
-      padding: 24px 16px 120px;
+      padding: 24px 16px 140px;
       min-height: 100vh;
       will-change: transform;
     }
-    h1 { text-align: center; margin: 0 0 20px; font-size: 1.3rem; }
+    h1 {
+      text-align: center;
+      margin: 0 0 20px;
+      font-size: 1.4rem;
+      color: #ffffff;
+      text-shadow: 0 0 8px #00ffff, 0 0 16px #00ffff;
+    }
     .section {
-      background: #161622;
-      border: 1px solid #333;
+      background: #0a0a18;
+      border: 1px solid #00ffff;
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 24px;
       max-width: 720px;
       margin-left: auto;
       margin-right: auto;
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.3);
     }
     #formula {
       font-size: 1.3rem;
       text-align: center;
       margin: 8px 0 12px;
       min-height: 60px;
+      color: #ffffff;
     }
     .motor-area {
       position: relative;
       height: 180px;
-      background: #0d0d18;
+      background: #050510;
       border-radius: 8px;
-      border: 1px solid #444;
+      border: 1px solid #00ffff;
       margin: 8px 0;
       overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.2);
     }
     .sum-symbol {
       position: absolute;
@@ -66,6 +75,8 @@
       font-size: 60px;
       cursor: pointer;
       user-select: none;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
     }
     .drop-target {
       position: absolute;
@@ -74,18 +85,20 @@
       transform: translateX(-50%);
       width: 64px;
       height: 64px;
-      border: 2px dashed #6af;
+      border: 2px dashed #00ffff;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 28px;
-      background: rgba(100,180,255,0.05);
+      background: rgba(0, 255, 255, 0.08);
+      color: #ffffff;
     }
     .dropping-e {
       position: absolute;
       font-size: 40px;
-      color: #8cf;
+      color: #00ffff;
+      text-shadow: 0 0 12px #00ffff;
       pointer-events: none;
       animation: drop 0.7s ease-in forwards;
     }
@@ -102,75 +115,94 @@
     }
     input, button {
       padding: 7px 10px;
-      background: #222;
-      border: 1px solid #555;
-      color: #fff;
+      background: #050510;
+      border: 1px solid #00ffff;
+      color: #ffffff;
       border-radius: 6px;
       font-size: 0.9rem;
     }
-    button { cursor: pointer; background: #336; }
-    button:hover { background: #448; }
+    button { cursor: pointer; background: #001a1a; }
+    button:hover { background: #003333; box-shadow: 0 0 8px #00ffff; }
     #result {
       margin-top: 8px;
       font-family: monospace;
       font-size: 0.9rem;
       text-align: center;
+      color: #ffffff;
+      text-shadow: 0 0 4px #00ffff;
     }
-    .symbol-section h3 { margin: 0 0 8px; text-align: center; }
-    .symbol-section p { font-size: 0.8rem; color: #aaa; text-align: center; margin: 0 0 12px; }
+    .symbol-section h3 {
+      margin: 0 0 8px;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 0 6px #00ffff;
+    }
+    .symbol-section p { font-size: 0.8rem; color: #ccffff; text-align: center; margin: 0 0 12px; }
+    .paper-link {
+      display: block;
+      text-align: center;
+      margin-bottom: 12px;
+      color: #00ffff;
+      text-shadow: 0 0 6px #00ffff;
+      font-size: 0.9rem;
+    }
     .floating-symbols {
       position: relative;
       height: 220px;
-      background: #0d0d18;
+      background: #050510;
       border-radius: 8px;
-      border: 1px dashed #444;
+      border: 1px dashed #00ffff;
       margin-bottom: 12px;
+      box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.15);
     }
     .symbol-btn {
       position: absolute;
       width: 42px;
       height: 42px;
       font-size: 20px;
-      background: #1a1a28;
-      border: 1px solid #555;
+      background: #0a0a18;
+      border: 1px solid #00ffff;
       border-radius: 50%;
-      color: #adf;
+      color: #ffffff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+      text-shadow: 0 0 4px #00ffff;
     }
     .symbol-btn:hover, .symbol-btn:active {
-      background: #2a2a40;
-      border-color: #8cf;
+      background: #001a1a;
+      box-shadow: 0 0 10px #00ffff;
     }
     .insert-square {
       width: 120px;
       height: 120px;
       margin: 0 auto;
-      background: #0a0a14;
-      border: 2px dashed #555;
+      background: #050510;
+      border: 2px dashed #00ffff;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 48px;
-      color: #8cf;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
       position: relative;
     }
     .insert-square .hint {
       position: absolute;
       bottom: 4px;
       font-size: 10px;
-      color: #666;
+      color: #ccffff;
     }
     .search-link {
       display: block;
       margin-top: 8px;
       font-size: 0.8rem;
-      color: #8cf;
+      color: #00ffff;
       text-align: center;
+      text-shadow: 0 0 4px #00ffff;
     }
     .center-reticle {
       position: fixed;
@@ -186,7 +218,8 @@
     .center-reticle::after {
       content: "";
       position: absolute;
-      background: rgba(100, 200, 255, 0.5);
+      background: rgba(0, 255, 255, 0.6);
+      box-shadow: 0 0 6px #00ffff;
     }
     .center-reticle::before {
       left: 50%; top: 0; width: 1px; height: 100%;
@@ -200,9 +233,10 @@
       position: absolute;
       left: 50%; top: 50%;
       width: 6px; height: 6px;
-      background: #8cf;
+      background: #00ffff;
       border-radius: 50%;
       transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px #00ffff;
     }
     .vector-label {
       position: fixed;
@@ -210,7 +244,8 @@
       top: calc(50% - 70px);
       transform: translateX(-50%);
       font-size: 11px;
-      color: #8cf;
+      color: #00ffff;
+      text-shadow: 0 0 6px #00ffff;
       pointer-events: none;
       z-index: 10;
       text-align: center;
@@ -219,15 +254,41 @@
       position: fixed;
       bottom: 12px;
       right: 12px;
-      background: #12121c;
-      border: 1px solid #555;
+      background: #050510;
+      border: 1px solid #00ffff;
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.75rem;
       z-index: 20;
-      color: #adf;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
     }
-    .zoom-gadget strong { color: #8cf; }
+    .zoom-gadget strong { color: #00ffff; text-shadow: 0 0 4px #00ffff; }
+    /* Peripheral scroll buttons */
+    .scroll-btn {
+      position: fixed;
+      left: 12px;
+      width: 48px;
+      height: 48px;
+      background: #050510;
+      border: 1px solid #00ffff;
+      border-radius: 50%;
+      color: #00ffff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      user-select: none;
+    }
+    .scroll-btn:hover, .scroll-btn:active {
+      background: #001a1a;
+      box-shadow: 0 0 16px #00ffff;
+    }
+    .scroll-up { top: 50%; transform: translateY(-70px); }
+    .scroll-down { top: 50%; transform: translateY(20px); }
   </style>
 </head>
 <body>
@@ -255,6 +316,7 @@
       <!-- Version 2: Symbols -->
       <div class="section symbol-section">
         <h3>Physics Symbols (U+0370)</h3>
+        <a class="paper-link" href="https://www.unicode.org/Public/18.0.0/charts/PDF/U0370.pdf" target="_blank">Greek and Coptic Chart (U+0370 PDF)</a>
         <p>Free-floating · tap to insert</p>
         <div class="floating-symbols" id="floatingSymbols"></div>
         <div class="insert-square" id="insertSquare">
@@ -268,9 +330,13 @@
   <div class="center-reticle"><div class="dot"></div></div>
   <div class="vector-label">VECTOR RECOM · CENTER</div>
 
+  <div class="scroll-btn scroll-up" id="scrollUp">▲</div>
+  <div class="scroll-btn scroll-down" id="scrollDown">▼</div>
+
   <div class="zoom-gadget">
     <strong>PAN + ZOOM</strong><br>
     Drag / 1-finger pan · Pinch or scroll zoom · Double-tap reset<br>
+    Side buttons: scroll up/down<br>
     <span id="zoomLevel">1×</span>
   </div>
 
@@ -328,17 +394,15 @@
       document.getElementById("dropTarget").textContent = "";
     }
 
-    // Free-floating smaller symbols
     const floatBox = document.getElementById("floatingSymbols");
     const insertSq = document.getElementById("insertSquare");
     const searchLink = document.getElementById("searchLink");
 
-    symbols.forEach((sym, i) => {
+    symbols.forEach((sym) => {
       const btn = document.createElement("button");
       btn.className = "symbol-btn";
       btn.textContent = sym.char;
       btn.title = sym.name;
-      // scatter randomly inside the float box
       const left = 8 + Math.random() * 70;
       const top = 8 + Math.random() * 70;
       btn.style.left = left + "%";
@@ -353,7 +417,7 @@
       floatBox.appendChild(btn);
     });
 
-    // ===== Pan + Zoom =====
+    // ===== Pan + Zoom + Peripheral Scroll =====
     const viewport = document.getElementById("viewport");
     const pageContent = document.getElementById("pageContent");
     const zoomLevelEl = document.getElementById("zoomLevel");
@@ -378,6 +442,20 @@
       ty = 0;
       applyTransform();
     }
+
+    function scrollBy(amount) {
+      ty += amount;
+      applyTransform();
+    }
+
+    document.getElementById("scrollUp").addEventListener("click", (e) => {
+      e.stopPropagation();
+      scrollBy(80);
+    });
+    document.getElementById("scrollDown").addEventListener("click", (e) => {
+      e.stopPropagation();
+      scrollBy(-80);
+    });
 
     viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
