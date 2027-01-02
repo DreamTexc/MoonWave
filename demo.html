@@ -209,39 +209,40 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 100px;
-      height: 100px;
-      pointer-events: none;
-      z-index: 10;
+      width: 140px;
+      height: 140px;
+      pointer-events: auto;
+      z-index: 15;
+      cursor: move;
     }
     .center-reticle::before,
     .center-reticle::after {
       content: "";
       position: absolute;
-      background: rgba(0, 255, 255, 0.6);
-      box-shadow: 0 0 6px #00ffff;
+      background: rgba(0, 255, 255, 0.7);
+      box-shadow: 0 0 8px #00ffff;
     }
     .center-reticle::before {
-      left: 50%; top: 0; width: 1px; height: 100%;
+      left: 50%; top: 0; width: 2px; height: 100%;
       transform: translateX(-50%);
     }
     .center-reticle::after {
-      top: 50%; left: 0; height: 1px; width: 100%;
+      top: 50%; left: 0; height: 2px; width: 100%;
       transform: translateY(-50%);
     }
     .center-reticle .dot {
       position: absolute;
       left: 50%; top: 50%;
-      width: 6px; height: 6px;
+      width: 12px; height: 12px;
       background: #00ffff;
       border-radius: 50%;
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 8px #00ffff;
+      box-shadow: 0 0 14px #00ffff;
     }
     .vector-label {
       position: fixed;
       left: 50%;
-      top: calc(50% - 70px);
+      top: calc(50% - 90px);
       transform: translateX(-50%);
       font-size: 11px;
       color: #00ffff;
@@ -264,7 +265,6 @@
       box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
     }
     .zoom-gadget strong { color: #00ffff; text-shadow: 0 0 4px #00ffff; }
-    /* Peripheral scroll buttons - visible on desktop & mobile */
     .scroll-btn {
       position: fixed;
       left: 16px;
@@ -296,7 +296,6 @@
     <div class="page-content" id="pageContent">
       <h1>Fluid Scroll · Geometric Sum + Symbols</h1>
 
-      <!-- Geometric Sum section -->
       <div class="section">
         <div id="formula"></div>
         <div class="motor-area" id="motorArea">
@@ -313,7 +312,6 @@
         <div id="result"></div>
       </div>
 
-      <!-- Physics Symbols / gadgets section -->
       <div class="section symbol-section">
         <h3>Physics Symbols (U+0370)</h3>
         <a class="paper-link" href="https://www.unicode.org/Public/18.0.0/charts/PDF/U0370.pdf" target="_blank">Greek and Coptic Chart (U+0370 PDF)</a>
@@ -327,15 +325,15 @@
     </div>
   </div>
 
-  <div class="center-reticle"><div class="dot"></div></div>
-  <div class="vector-label">VECTOR RECOM · CENTER</div>
+  <div class="center-reticle" id="reticle"><div class="dot"></div></div>
+  <div class="vector-label">EVENWAY · DRAG TO SCROLL</div>
 
   <div class="scroll-btn scroll-up" id="scrollUp">▲</div>
   <div class="scroll-btn scroll-down" id="scrollDown">▼</div>
 
   <div class="zoom-gadget">
     <strong>PAN + ZOOM</strong><br>
-    Drag / 1-finger pan · Pinch or scroll zoom · Double-tap reset<br>
+    Drag page or reticle · Pinch/scroll zoom · Double-tap reset<br>
     Side buttons: scroll up/down<br>
     <span id="zoomLevel">1×</span>
   </div>
@@ -417,10 +415,11 @@
       floatBox.appendChild(btn);
     });
 
-    // ===== Pan + Zoom + Peripheral Scroll =====
+    // ===== Pan + Zoom + Evenway Reticle =====
     const viewport = document.getElementById("viewport");
     const pageContent = document.getElementById("pageContent");
     const zoomLevelEl = document.getElementById("zoomLevel");
+    const reticle = document.getElementById("reticle");
 
     let scale = 1;
     let tx = 0, ty = 0;
@@ -457,6 +456,17 @@
       scrollBy(-120);
     });
 
+    // Evenway: drag the reticle to scroll the page like a monitor
+    reticle.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startTx = tx;
+      startTy = ty;
+      viewport.classList.add("dragging");
+    });
+
     viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
       const delta = e.deltaY > 0 ? 0.92 : 1.08;
@@ -468,7 +478,7 @@
     viewport.addEventListener("dblclick", resetView);
 
     viewport.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.target.closest(".scroll-btn") || e.target.closest(".center-reticle")) return;
       isDragging = true;
       startX = e.clientX;
       startY = e.clientY;
@@ -489,17 +499,34 @@
       viewport.classList.remove("dragging");
     });
 
+    // Touch support for reticle and page
     let initialDistance = 0;
     let initialScale = 1;
     let touchStartX = 0, touchStartY = 0;
     let touchStartTx = 0, touchStartTy = 0;
     let isPinching = false;
+    let touchOnReticle = false;
 
     function getDistance(t1, t2) {
       return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
     }
 
+    reticle.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchOnReticle = true;
+        isDragging = true;
+        isPinching = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTx = tx;
+        touchStartTy = ty;
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     viewport.addEventListener("touchstart", (e) => {
+      if (touchOnReticle) return;
       if (e.touches.length === 1) {
         isDragging = true;
         isPinching = false;
@@ -535,6 +562,7 @@
       if (e.touches.length < 2) isPinching = false;
       if (e.touches.length === 0) {
         isDragging = false;
+        touchOnReticle = false;
         const now = Date.now();
         if (now - lastTap < 320) resetView();
         lastTap = now;
